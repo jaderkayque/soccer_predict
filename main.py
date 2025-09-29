@@ -1,8 +1,8 @@
-from preprocessing import Preprocess
+from datahandling.datahandling import DataHandling
 
 if __name__ == '__main__':
     verbose = True
-    data = Preprocess(verbose=verbose)
+    data = DataHandling(verbose=verbose)
 
     # Visualizações
     print(data)
