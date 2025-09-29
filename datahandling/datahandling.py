@@ -44,7 +44,7 @@ class DataHandling:
     def __init__(self, verbose):
         # Caminho do arquivo
         self.verbose = verbose
-        files = os.listdir("../data")
+        files = os.listdir("././data")
         self.data = pd.DataFrame()
         for file in files:
             path = f"data/{file}"
