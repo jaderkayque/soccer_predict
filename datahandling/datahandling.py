@@ -1,7 +1,6 @@
 import json
 import os
 import pandas as pd
-import datetime
 
 pd.set_option("display.max_columns", None)
 
@@ -14,7 +13,7 @@ def read_json(file_path):
         with open(file_path, "r", encoding="utf-8") as f:
             df = json.load(f)
 
-        # Estrutura do JSON: rodadas -> lista de partidas
+        # Estrutura do JSON: rodadas → lista de partidas
         matches = []
         for rodada, jogos in df.items():
             for jogo in jogos:
@@ -35,8 +34,19 @@ def read_json(file_path):
                 })
 
         return pd.DataFrame(matches)
-    except IndexError as e:
+    except IndexError:
         return None
+
+
+def ajustar_data(row):
+    dt = row['Data']
+    ano = row['ano']
+
+    if len(dt.split('/')) == 2:  # data sem ano, tipo '06/12'
+        if ano is not None:
+            dt = f"{dt}/{ano}"  # acrescenta o ano
+    # converte para datetime
+    return pd.to_datetime(dt, dayfirst=True, errors='coerce')
 
 
 class DataHandling:
@@ -51,7 +61,7 @@ class DataHandling:
             print(f'reading {path}') if self.verbose else None
             df = read_json(path)
             self.data = pd.concat([self.data, df])
-        self.data['Data'] = self.data.apply(self.ajustar_data, axis=1)
+        self.data['Data'] = self.data.apply(ajustar_data, axis=1)
 
     def __repr__(self):
         return self.data.__repr__()
@@ -62,16 +72,4 @@ class DataHandling:
     def __iter__(self):
         return self.data.iterrows()
 
-    def ajustar_data(self, row):
-        dt = row['Data']
-        ano = row['ano']
-
-        if len(dt.split('/')) == 2:  # data sem ano, tipo '06/12'
-            if ano is not None:
-                dt = f"{dt}/{ano}"  # acrescenta o ano
-        # converte para datetime
-        return pd.to_datetime(dt, dayfirst=True, errors='coerce')
-
     # Aplica a função
-
-
