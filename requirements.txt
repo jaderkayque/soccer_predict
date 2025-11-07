@@ -1,0 +1,8 @@
+pandas
+numpy
+scikit-learn
+catboost
+sqlalchemy
+joblib
+requests
+python-dotenv
