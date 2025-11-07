@@ -13,25 +13,6 @@ O objetivo é manter um fluxo **automático, reproduzível e escalável**, garan
 
 ---
 
-## 🧭 Diagrama do Pipeline
-
-```mermaid
-flowchart TD
-    A[⚽ API de Jogos] -->|Histórico| B[(Base Histórica)]
-    B --> C[🧩 Feature Engineering]
-    C --> D[🧠 Treinamento do Modelo]
-    D --> E[📦 Modelo Treinado (catboost_model.pkl)]
-    E --> F[📥 Predição de Jogos Futuros]
-    F --> G[📊 Envio ao Looker]
-    G --> H[👀 Visualização de Resultados]
-    H --> I[🔁 Retreinamento com Novos Resultados]
-    I --> C
-```
-
-> 🔄 O ciclo é contínuo — os resultados atualizados alimentam o retreinamento, que refina o modelo e melhora as previsões futuras.
-
----
-
 ## 🏗️ Estrutura do Projeto
 
 ```
@@ -74,7 +55,7 @@ flowchart TD
 ## ⚙️ 1. Treinamento inicial (`train.py`)
 
 - Usa dados históricos de partidas com resultados conhecidos.  
-- Executa **pré-processamento**, **criação de features** e **treinamento do modelo** (ex: CatBoost).  
+- Executa **pré-processamento**, **criação de features** e **treinamento do modelo**
 - Salva o modelo em `models/` e o dataset processado em `data/processed/`.  
 
 Exemplo de uso:
@@ -164,25 +145,11 @@ As previsões geradas são enviadas automaticamente para o **Looker**, permitind
 ```bash
 pip install -r requirements.txt
 ```
-
-Exemplo de conteúdo de `requirements.txt`:
-
-```
-pandas
-numpy
-scikit-learn
-catboost
-sqlalchemy
-joblib
-requests
-python-dotenv
-```
-
 ---
 
 ## 🧰 Agendamento
 
-Exemplo com `cron`:
+`cron`:
 
 ```bash
 # Predição diária às 08h
