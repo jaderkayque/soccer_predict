@@ -1,11 +1,12 @@
 # src/model/predict.py
 import joblib, pandas as pd
-from features.feature_engineering import create_features
-from api.fetch_matches import get_future_matches
-from looker.send_predictions import send_to_looker
+from src.features.feature_engineering import create_features
+from src.api.fetch_matches import load_matches_api
+from src.looker.send_predictions import send_to_looker
+
 
 def predict_future_matches():
-    df = get_future_matches()
+    df = load_matches_api([2025])
     X, _ = create_features(df, is_train=False)
     model = joblib.load("models/catboost_model.pkl")
     df["prob_home_win"] = model.predict_proba(X)[:, 0]

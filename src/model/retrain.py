@@ -5,8 +5,8 @@ import pandas as pd
 from catboost import CatBoostClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import f1_score
-from features.feature_engineering import create_features
-from api.fetch_matches import get_past_matches
+from src.features.feature_engineering import create_features
+from src.api.fetch_matches import load_matches_api
 
 MODEL_PATH = "models/catboost_model.pkl"
 DATA_PATH = "data/processed/historico_jogos.csv"
@@ -16,7 +16,7 @@ def retrain_model():
     print("🔁 Iniciando retreinamento do modelo...")
 
     # 1️⃣ Buscar novos resultados via API
-    df_novos = get_past_matches(status="finished")
+    df_novos = load_matches_api([2023, 2024, 2025])
     if df_novos.empty:
         print("⚠️ Nenhum novo jogo finalizado encontrado.")
         return

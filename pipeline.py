@@ -46,7 +46,7 @@ def run_pipeline(train=False, predict=False, retrain=False):
 if __name__ == "__main__":
     # Ajuste aqui conforme o agendamento desejado
     run_pipeline(
-        train=False,     # Rodar apenas na primeira execução
-        predict=True,    # Diariamente: buscar jogos futuros e prever
-        retrain=True     # Semanalmente: retreinar com novos resultados
+        train=True,     # Rodar apenas na primeira execução
+        predict=False,    # Diariamente: buscar jogos futuros e prever
+        retrain=False     # Semanalmente: retreinar com novos resultados
     )

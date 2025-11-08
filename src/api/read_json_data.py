@@ -7,6 +7,33 @@ import datetime
 pd.set_option("display.max_columns", None)
 
 
+def concat(df, df_api, mapping, mapping_rodada):
+    df['data'] = pd.to_datetime(df['Data'])
+    df['hora'] = df['Hora'].fillna('-')
+
+    df['mandante'] = df['Mandante'].map(mapping)
+    df['visitante'] = df['Visitante'].map(mapping)
+
+    df['Gols_Mandante'] = pd.to_numeric(df['Gols_Mandante'], errors='coerce')
+    df['Gols_Visitante'] = pd.to_numeric(df['Gols_Visitante'], errors='coerce')
+
+    df['mandante_full'] = df['Gols_Mandante'].astype("Int64")
+    df['visitante_full'] = df['Gols_Visitante'].astype("Int64")
+
+    df['Placar Final'] = df['mandante_full'].astype(str) + ' x ' + df['visitante_full'].astype(str)
+
+    df['status'] = 'FINISHED'
+
+    df['Rodada'] = df['Rodada'].astype(str)
+    df['rodada'] = df['Rodada'].map(mapping_rodada)
+
+    df_complete = pd.concat([df[(df['data'].dt.year != 2023)], df_api],
+                            axis=0)
+    df_complete = df_complete[['ano', 'data', 'hora', 'rodada', 'status', 'mandante', 'visitante',
+                               'mandante_half', 'visitante_half', 'mandante_full', 'visitante_full']]
+    return df_complete
+
+
 def read_json(file_path):
     try:
         year_parsed = int(file_path.replace('.json', '').split('-')[1])
