@@ -1,11 +1,15 @@
 # src/features/feature_engineering.py
+from typing import Tuple, Any
+
 import duckdb
 import pandas as pd
 import numpy as np
 import math
 
 
-def create_features(matches_df: pd.DataFrame, empilhada_df: pd.DataFrame, sql_path="src/features/pre_process.sql", is_train=True) -> pd.DataFrame:
+def create_features(matches_df: pd.DataFrame, empilhada_df: pd.DataFrame, sql_path="src/features/pre_process.sql",
+                    is_train=True) -> \
+        tuple[Any, Any]:
     """
     Executa o SQL de feature engineering (pre_process.sql) sobre DataFrames Pandas usando DuckDB.
 
@@ -37,8 +41,8 @@ def create_features(matches_df: pd.DataFrame, empilhada_df: pd.DataFrame, sql_pa
     # Executar o SQL
     print("🚀 Executando pré-processamento SQL...")
     df_result = con.execute(sql_code).df()
-
-    #df_result.to_csv('teste_sql.csv', decimal=',', sep=';')
+    print("🔍 Colunas retornadas pelo SQL:", df_result.columns.tolist())
+    # df_result.to_csv('teste_sql.csv', decimal=',', sep=';')
     print(f"✅ Pré-processamento concluído. {len(df_result)} registros retornados.")
     con.close()
 
@@ -47,11 +51,12 @@ def create_features(matches_df: pd.DataFrame, empilhada_df: pd.DataFrame, sql_pa
 
     df_result = create_topo_meio_fim(df_result)
 
-
     y = df_result['y']
-    X = df_result.drop(columns=['y', 'ano', 'data', 'hora', 'rodada', 'status', 'mandante', 'visitante', 'mandante_half', 'visitante_half', 'mandante_full', 'visitante_full', 'ID', 'resultado_mandante'])
-    return X,y
-
+    X = df_result.drop(
+        columns=['y', 'ano', 'rodada', 'status', 'mandante', 'visitante', 'mandante_half',
+                 'visitante_half', 'mandante_full', 'visitante_full', 'ID', 'resultado_mandante', 'time',
+                 "pontos_mandante", "pontos_visitante", "vitorias_mandante", "vitorias_visitante", "saldo_mandante", "saldo_visitante"])
+    return X, y
 
 def create_topo_meio_fim(df):
     df = df.copy()
@@ -119,7 +124,6 @@ def create_topo_meio_fim(df):
                     return 0
 
             table['grupo'] = table['posicao'].apply(pos_to_group)
-
 
             # Atribui o grupo vigente (antes do jogo)
             df.at[idx, 'grupo_vig_mandante'] = int(table.loc[table['time'] == home, 'grupo'].values[0])

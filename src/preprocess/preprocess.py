@@ -1,6 +1,9 @@
+from typing import Tuple, Any
+
 import pandas as pd
 import numpy as np
 import duckdb
+from pandas import DataFrame
 
 mapping_rg = {
     'América (MG)': 'Sudeste',
@@ -51,10 +54,11 @@ mapping_rg = {
 }
 
 
-def preprocess(df: pd.DataFrame) -> pd.DataFrame:
+def preprocess(df: pd.DataFrame, is_train=True) -> tuple[DataFrame | Any, DataFrame]:
     """Pré-processa o dataset de partidas finalizadas com checagem de tipos."""
 
-    df = df.loc[df['status'] == 'FINISHED'].copy()
+    if is_train:
+        df = df.loc[df['status'] == 'FINISHED'].copy()
 
     # 🔹 Normaliza coluna 'hora' (remove espaços e valores nulos)
     df['hora'] = df['hora'].astype(str).str.strip()
@@ -86,8 +90,14 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
     df['SE'] = (df['regiao'] == 'Sudeste').astype(int)
     df.drop(columns=['regiao'], inplace=True)
 
+
     # 🔹 Resultado (y)
+    if not is_train:
+        df.loc[df['status'] != 'FINISHED', 'mandante_full'] = 0
+        df.loc[df['status'] != 'FINISHED', 'visitante_full'] = 0
+
     df['saldo'] = df['mandante_full'] - df['visitante_full']
+
     df['y'] = np.select(
         [df['saldo'] > 0, df['saldo'] == 0, df['saldo'] < 0],
         [3, 2, 1],
@@ -101,7 +111,7 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
     df_compl['time'] = df_compl['visitante']
     df_backtest = pd.concat([df, df_compl], axis=0, ignore_index=True)
 
-    return df_backtest
+    return df, df_backtest
 
 
 
