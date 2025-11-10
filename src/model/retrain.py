@@ -4,9 +4,11 @@ import joblib
 import pandas as pd
 from catboost import CatBoostClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import f1_score
+from sklearn.metrics import f1_score, accuracy_score
 from src.features.feature_engineering import create_features
 from src.api.fetch_matches import load_matches_api
+from src.preprocess.preprocess import load_data_preprocessed
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 MODEL_PATH = "models/catboost_model.pkl"
 DATA_PATH = "data/processed/historico_jogos.csv"
@@ -15,34 +17,33 @@ DATA_PATH = "data/processed/historico_jogos.csv"
 def retrain_model():
     print("🔁 Iniciando retreinamento do modelo...")
 
-    # 1️⃣ Buscar novos resultados via API
-    df_novos = load_matches_api([2023, 2024, 2025])
-    if df_novos.empty:
-        print("⚠️ Nenhum novo jogo finalizado encontrado.")
-        return
-
-    # 2️⃣ Carregar histórico existente
-    if os.path.exists(DATA_PATH):
-        df_hist = pd.read_csv(DATA_PATH)
-        df_total = pd.concat([df_hist, df_novos], ignore_index=True).drop_duplicates(subset=["match_id"])
-    else:
-        df_total = df_novos
+    df_raw, df_preprocess = load_data_preprocessed()
 
     # 3️⃣ Recriar features
-    X, y = create_features(df_total)
+    X, y = create_features(df_raw, df_preprocess, is_train=True)
 
     # 4️⃣ Divisão treino/teste
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
     # 5️⃣ Treinar novo modelo
-    model_new = CatBoostClassifier(
-        iterations=500,
-        depth=6,
-        learning_rate=0.05,
-        loss_function="MultiClass",
-        verbose=False
-    )
+    model_new = CatBoostClassifier(iterations=217, depth=7, learning_rate=0.23408577717468462)
+
     model_new.fit(X_train, y_train)
+
+    y_pred = model_new.predict(X_test)
+    y_pred_proba = model_new.predict_proba(X_test)
+
+    acc = accuracy_score(y_test, y_pred)
+    cm = confusion_matrix(y_test, y_pred)
+
+    report = classification_report(y_test, y_pred, digits=3)
+
+    print("\n📊 **Métricas do Modelo**")
+    print(f"Acurácia: {acc:.3f}")
+    print("\nMatriz de Confusão:")
+    print(cm)
+    print("\nRelatório de Classificação:")
+    print(report)
 
     # 6️⃣ Avaliar modelo novo
     y_pred_new = model_new.predict(X_test)
@@ -62,8 +63,7 @@ def retrain_model():
     # 8️⃣ Substituir modelo se melhorar
     if f1_new >= f1_old:
         joblib.dump(model_new, MODEL_PATH)
-        df_total.to_csv(DATA_PATH, index=False)
-        print("✅ Novo modelo salvo e histórico atualizado.")
+        print("✅ Novo modelo salvo.")
     else:
         print("⚠️ Novo modelo teve performance inferior. Mantendo modelo antigo.")
 

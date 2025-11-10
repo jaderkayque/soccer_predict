@@ -5,6 +5,9 @@ import numpy as np
 import duckdb
 from pandas import DataFrame
 
+from src.api.fetch_matches import load_matches_api, mapping, mapping_rodada
+from src.api.read_json_data import DataHandling, concat
+
 mapping_rg = {
     'América (MG)': 'Sudeste',
     'América (RN)': 'Nordeste',
@@ -114,4 +117,18 @@ def preprocess(df: pd.DataFrame, is_train=True) -> tuple[DataFrame | Any, DataFr
     return df, df_backtest
 
 
+def load_data_preprocessed():
+    df_api = load_matches_api([2023, 2024, 2025])
 
+    # 🔹 1.2. Ler e consolidar todos os arquivos JSON com dados históricos
+    dh = DataHandling(verbose=True)
+    df_raw = dh.data
+    df_raw = concat(df_raw, df_api, mapping, mapping_rodada)
+    df_raw = df_raw.reset_index(drop=True)
+    df_raw['ID'] = df_raw.index + 1
+
+    df_raw, df_preprocess = preprocess(df_raw, is_train=False)
+    df_preprocess = df_preprocess.reset_index(drop=True)
+    df_preprocess['ID'] = df_preprocess.index + 1
+
+    return df_raw, df_preprocess

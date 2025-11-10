@@ -4,7 +4,7 @@ from catboost import CatBoostClassifier
 import joblib, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
 from src.api.read_json_data import DataHandling, concat
 from src.api.fetch_matches import load_matches_api, mapping, mapping_rodada
-from src.preprocess.preprocess import preprocess
+from src.preprocess.preprocess import load_data_preprocessed
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import os
@@ -15,19 +15,8 @@ from src.utils.functions import create_report, calculate_feature_importance, cal
 def train_model():
     print("🚀 Iniciando treinamento do modelo...")
     # 🔹 1.1. Carregar histórico de API
-    df_api = load_matches_api([2023, 2024, 2025])
 
-    # 🔹 1.2. Ler e consolidar todos os arquivos JSON com dados históricos
-    dh = DataHandling(verbose=True)
-    df_raw = dh.data
-    df_raw = concat(df_raw, df_api, mapping, mapping_rodada)
-    df_raw = df_raw.reset_index(drop=True)
-    df_raw['ID'] = df_raw.index + 1
-
-    df_raw, df_preprocess = preprocess(df_raw)
-    df_preprocess = df_preprocess.reset_index(drop=True)
-    df_preprocess['ID'] = df_preprocess.index + 1
-
+    df_raw, df_preprocess = load_data_preprocessed()
     X, y = create_features(df_raw, df_preprocess)
     class_labels = sorted(y.unique())
 
